@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物美容工作室管理系统</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: #333; margin-bottom: 20px; text-align: center; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab { padding: 10px 20px; background: #ddd; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        .tab.active { background: #4CAF50; color: white; }
+        .tab-content { display: none; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .tab-content.active { display: block; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 500; color: #555; }
+        input, select, textarea { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+        textarea { resize: vertical; min-height: 80px; }
+        .btn { padding: 8px 16px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .btn:hover { background: #45a049; }
+        .btn-secondary { background: #2196F3; }
+        .btn-secondary:hover { background: #1976D2; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #fafafa; font-weight: 600; color: #333; }
+        tr:hover { background: #f9f9f9; }
+        .row { display: flex; gap: 15px; flex-wrap: wrap; }
+        .col { flex: 1; min-width: 250px; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 500; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .stats-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 8px; margin-bottom: 15px; }
+        .stats-card h3 { font-size: 2em; margin: 10px 0; }
+        .section-title { font-size: 1.2em; color: #333; margin: 20px 0 10px; padding-bottom: 8px; border-bottom: 2px solid #4CAF50; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐾 宠物美容工作室管理系统</h1>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="owners">宠物主人档案</button>
+            <button class="tab" data-tab="pets">宠物档案</button>
+            <button class="tab" data-tab="services">服务记录</button>
+            <button class="tab" data-tab="reminders">复购提醒</button>
+            <button class="tab" data-tab="stats">统计分析</button>
+        </div>
+
+        <div id="owners" class="tab-content active">
+            <h2 class="section-title">添加宠物主人</h2>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>姓名</label>
+                        <input type="text" id="ownerName" placeholder="请输入姓名">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>手机号</label>
+                        <input type="tel" id="ownerPhone" placeholder="请输入手机号">
+                    </div>
+                </div>
+            </div>
+            <button class="btn" onclick="addOwner()">添加主人</button>
+            
+            <h2 class="section-title">主人列表</h2>
+            <table id="ownersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>姓名</th>
+                        <th>手机号</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div id="pets" class="tab-content">
+            <h2 class="section-title">添加宠物</h2>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>宠物主人</label>
+                        <select id="petOwner"></select>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>宠物名</label>
+                        <input type="text" id="petName" placeholder="请输入宠物名">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>品种</label>
+                        <input type="text" id="petBreed" placeholder="如：金毛、布偶">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>体型</label>
+                        <select id="petSize">
+                            <option value="小型">小型</option>
+                            <option value="中型">中型</option>
+                            <option value="大型">大型</option>
+                            <option value="超大型">超大型</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <button class="btn" onclick="addPet()">添加宠物</button>
+            
+            <h2 class="section-title">宠物列表</h2>
+            <table id="petsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>宠物名</th>
+                        <th>品种</th>
+                        <th>体型</th>
+                        <th>主人</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div id="services" class="tab-content">
+            <h2 class="section-title">添加服务记录</h2>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>宠物</label>
+                        <select id="servicePet"></select>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>日期</label>
+                        <input type="date" id="serviceDate">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>服务类型</label>
+                        <select id="serviceType">
+                            <option value="洗澡">洗澡</option>
+                            <option value="修毛">修毛</option>
+                            <option value="美甲">美甲</option>
+                            <option value="全套护理">全套护理</option>
+                            <option value="特殊造型">特殊造型</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>美容师</label>
+                        <input type="text" id="serviceGroomer" placeholder="美容师姓名">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>用时（分钟）</label>
+                        <input type="number" id="serviceDuration" min="0" placeholder="60">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>收费（分）</label>
+                        <input type="number" id="serviceFee" min="0" placeholder="10000">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>备注</label>
+                <textarea id="serviceNotes" placeholder="宠物状态、顾客偏好等..."></textarea>
+            </div>
+            <button class="btn" onclick="addService()">添加服务记录</button>
+            
+            <h2 class="section-title">服务记录列表</h2>
+            <div class="form-group" style="max-width: 300px;">
+                <label>按宠物筛选</label>
+                <select id="filterPet" onchange="loadServices()">
+                    <option value="">全部宠物</option>
+                </select>
+            </div>
+            <table id="servicesTable">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>宠物</th>
+                        <th>主人</th>
+                        <th>服务类型</th>
+                        <th>美容师</th>
+                        <th>用时</th>
+                        <th>收费</th>
+                        <th>备注</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div id="reminders" class="tab-content">
+            <h2 class="section-title">复购提醒（超过45天未到店）</h2>
+            <table id="remindersTable">
+                <thead>
+                    <tr>
+                        <th>宠物</th>
+                        <th>品种</th>
+                        <th>体型</th>
+                        <th>主人</th>
+                        <th>手机号</th>
+                        <th>上次到店</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div id="stats" class="tab-content">
+            <h2 class="section-title">美容师统计</h2>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>美容师姓名</label>
+                        <input type="text" id="statsGroomer" placeholder="输入美容师姓名">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>月份</label>
+                        <input type="month" id="statsMonth">
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="loadStats()">查询统计</button>
+            
+            <div class="stats-card" id="statsCard" style="display: none;">
+                <h3 id="statsCount">0</h3>
+                <p>本月服务次数</p>
+                <h3 id="statsIncome">¥0</h3>
+                <p>本月总收入</p>
+                <h3 id="statsDuration">0分钟</h3>
+                <p>总服务时长</p>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
